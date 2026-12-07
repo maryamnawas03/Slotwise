@@ -95,9 +95,3 @@ About 10-15 hours a week. Deploy from week 1 so there is always a live link.
 7. **AI booking assistant:** Spring AI with Gemini and tool calling, plus a 20-request test set to measure how often it books correctly.
 8. **Showcase:** README with architecture diagram, screenshots and a 2-minute demo video; seed a demo business with a guest login; write a short blog post on solving double booking.
 
-## How this looks on the CV
-List it first under Projects, with the live demo and GitHub links. Fill in real numbers once measured:
-- Built SlotWise, a multi-tenant booking platform, with Java 25, Spring Boot 4, React 19 (TypeScript) and PostgreSQL, deployed with CI/CD on free cloud tiers.
-- Prevented double bookings under concurrent load using database constraints, verified with Testcontainers and a k6 test of [N] simultaneous users.
-- Added an AI booking assistant with Spring AI and Gemini tool calling that booked correctly in [X] of 20 test requests.
-- Wrote [N] automated tests (unit, integration, Playwright end to end) with [X]% backend coverage, run on every pull request.
