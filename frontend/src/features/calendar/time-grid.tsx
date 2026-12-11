@@ -91,6 +91,16 @@ export function TimeGrid({ columns, heading, toneOf, timeZone, now, onOpen }: Ti
                 {column.dayOff.reason || 'Day off'}
               </p>
             )}
+            {/* Drawn before the bookings so it never strikes through a name. */}
+            {column.date === today && showNow && (
+              <div
+                className="pointer-events-none absolute inset-x-0 h-0.5 bg-accent"
+                style={{ top: offset(nowMinutes) - 1 }}
+                aria-hidden
+              >
+                <span className="absolute -top-[3px] -left-1 size-2 rounded-full bg-accent" />
+              </div>
+            )}
             <ul>
               {column.bookings.map((booking) => {
                 const top = offset(toLocalMinutes(booking.startsAt, timeZone))
@@ -112,15 +122,6 @@ export function TimeGrid({ columns, heading, toneOf, timeZone, now, onOpen }: Ti
                 )
               })}
             </ul>
-            {column.date === today && showNow && (
-              <div
-                className="pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-accent"
-                style={{ top: offset(nowMinutes) - 1 }}
-                aria-hidden
-              >
-                <span className="absolute -top-[3px] -left-1 size-2 rounded-full bg-accent" />
-              </div>
-            )}
           </div>
         ))}
       </div>
