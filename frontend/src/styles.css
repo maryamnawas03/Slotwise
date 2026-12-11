@@ -1,0 +1,162 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/hanken-grotesk';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Palette
+ * Pine: calm and clinical enough for a clinic, warm enough for a salon, and it already
+ * reads as "available", which is the main thing a booking page has to say.
+ * Apricot: the single accent, reserved for time-sensitive signals (now, just taken).
+ */
+:root {
+  color-scheme: light;
+  --background: #f5f8f7;
+  --surface: #ffffff;
+  --surface-sunken: #ebf1ef;
+  --foreground: #12211d;
+  --muted-foreground: #54665f;
+  --border: #d9e3df;
+  --input: #84978f;
+  --primary: #0f5c4d;
+  --primary-hover: #0b4a3e;
+  --primary-foreground: #ffffff;
+  --primary-soft: #dff0ea;
+  --primary-soft-foreground: #0b4a3e;
+  --accent: #f2a65a;
+  --accent-strong: #a65208;
+  --accent-soft: #fdf0e1;
+  --danger: #b4292f;
+  --danger-hover: #96191f;
+  --danger-soft: #fcebea;
+  --ring: #0f8a70;
+  --chart-1: #0f8a70;
+  --chart-2: #e07b27;
+  --chart-3: #6a5bd8;
+  --chart-4: #c64a7c;
+  --chart-muted: #a9bdb6;
+  --shadow-color: 160 30% 15%;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0c1412;
+  --surface: #14201d;
+  --surface-sunken: #1b2a26;
+  --foreground: #e8f0ed;
+  --muted-foreground: #9db0a9;
+  --border: #283a35;
+  --input: #64796f;
+  --primary: #6fd3b8;
+  --primary-hover: #8ce0c9;
+  --primary-foreground: #06231c;
+  --primary-soft: #17382f;
+  --primary-soft-foreground: #a5e6d3;
+  --accent: #f2a65a;
+  --accent-strong: #f5b674;
+  --accent-soft: #372616;
+  --danger: #f58a85;
+  --danger-hover: #f9a5a1;
+  --danger-soft: #3a1d1d;
+  --ring: #6fd3b8;
+  --chart-1: #23a488;
+  --chart-2: #d9752a;
+  --chart-3: #8b7ff0;
+  --chart-4: #d95f91;
+  --chart-muted: #4d635b;
+  --shadow-color: 160 40% 2%;
+}
+
+@theme inline {
+  --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-sunken: var(--surface-sunken);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-soft: var(--danger-soft);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-muted: var(--chart-muted);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --shadow-raised:
+    0 1px 2px hsl(var(--shadow-color) / 0.06), 0 8px 24px -12px hsl(var(--shadow-color) / 0.18);
+  --shadow-overlay: 0 24px 64px -16px hsl(var(--shadow-color) / 0.35);
+
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply tracking-tight text-balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Opaque tint, so grid lines never show through a booking. Set --tone on the element. */
+@utility booking-tone {
+  border-color: var(--tone);
+  background-color: color-mix(in oklab, var(--tone) 15%, var(--surface));
+  &:hover {
+    background-color: color-mix(in oklab, var(--tone) 24%, var(--surface));
+  }
+}
+
+@utility closed-hours {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--surface-sunken) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
