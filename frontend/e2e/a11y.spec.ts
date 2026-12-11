@@ -68,6 +68,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('main').getByText(text).first()).toBeVisible()
         await expectAccessible(page)
       }
+      await page.goto('/app/services')
+      await page.getByRole('button', { name: 'Add service' }).click()
+      await expect(page.getByRole('heading', { name: 'Start from an example' })).toBeVisible()
+      await expectAccessible(page)
+    })
+
+    test('customer account', async ({ page }) => {
+      await logInAs(page, 'Customer')
+      await expect(page.getByRole('heading', { name: 'Coming up' })).toBeVisible()
+      await expectAccessible(page)
     })
   })
 }

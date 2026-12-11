@@ -12,10 +12,16 @@ test('a new owner goes from signup to a first booking', async ({ page }) => {
 
   await page.getByRole('link', { name: /Add your services/ }).click()
   await page.getByRole('button', { name: 'Add service' }).click()
-  await page.getByRole('textbox', { name: 'Name' }).fill('Maths lesson')
-  await page.getByLabel('Length in minutes').fill('60')
-  await page.getByLabel('Price in GBP').fill('35')
-  await page.getByRole('dialog').getByRole('button', { name: 'Add service' }).click()
+  const form = page.getByRole('dialog')
+  await form.getByRole('radio', { name: 'Tutor' }).click()
+  await form.getByRole('button', { name: 'One-to-one lesson' }).click()
+  await expect(form.getByLabel('Length in minutes')).toHaveValue('60')
+  // The price is left to the owner, and is asked for before saving.
+  await form.getByRole('button', { name: 'Add service' }).click()
+  await expect(form.getByText('Enter a price, or 0 if it is free')).toBeVisible()
+  await form.getByRole('textbox', { name: 'Name' }).fill('Maths lesson')
+  await form.getByLabel('Price in GBP').fill('35')
+  await form.getByRole('button', { name: 'Add service' }).click()
   await expect(page.getByRole('button', { name: 'Edit Maths lesson' })).toBeVisible()
 
   await page.getByRole('link', { name: 'Team' }).click()
@@ -24,7 +30,20 @@ test('a new owner goes from signup to a first booking', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Add person' }).click()
   await expect(page.getByRole('heading', { name: 'Weekly hours' })).toBeVisible()
 
+  // A service added after the team is bookable too.
+  await page.getByRole('link', { name: 'Services' }).click()
+  await page.getByRole('button', { name: 'Add service' }).click()
+  await form.getByRole('button', { name: 'Trial lesson' }).click()
+  await form.getByLabel('Price in GBP').fill('0')
+  await expect(form.getByRole('checkbox', { name: 'Alex Reed' })).toBeChecked()
+  await form.getByRole('button', { name: 'Add service' }).click()
+  await expect(page.getByRole('button', { name: 'Edit Trial lesson' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Dashboard' }).click()
+  await expect(page.getByRole('heading', { name: 'Your booking page is ready' })).toBeVisible()
+
   await page.goto('/b/bright-minds-tutoring')
+  await expect(page.getByRole('button', { name: /Trial lesson/ })).toBeVisible()
   await page.getByRole('button', { name: /Maths lesson/ }).click()
   await pickLastOpenDay(page)
   await times(page).first().click()
@@ -99,4 +118,25 @@ test('a customer sees their bookings', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Coming up' })).toBeVisible()
   await page.getByRole('main').getByRole('list').first().getByRole('link').first().click()
   await expect(page.getByRole('button', { name: 'Reschedule' })).toBeVisible()
+})
+
+test('no page scrolls sideways on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  const expectNoOverflow = async (path: string) => {
+    await page.goto(path)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.getByRole('status')).toHaveCount(0)
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    )
+    expect(overflow, path).toBeLessThanOrEqual(0)
+  }
+  for (const path of ['/', '/signup', '/b/cinnamon-salon']) await expectNoOverflow(path)
+  await logInAs(page, 'Owner')
+  for (const path of ['dashboard', 'calendar', 'services', 'team', 'team/stf_nimal', 'settings']) {
+    await expectNoOverflow(`/app/${path}`)
+  }
+  await page.getByRole('button', { name: 'Log out' }).click()
+  await logInAs(page, 'Customer')
+  await expectNoOverflow('/my-bookings')
 })
