@@ -64,7 +64,7 @@ function ServicesPage() {
         <EmptyState
           icon={Tag}
           title="Add your first service"
-          description="Start with the one people ask for most. You can change it any time."
+          description="Pick an example or write your own. You can change it any time."
           action={addButton}
           className="rounded-xl border bg-surface"
         />
@@ -118,6 +118,7 @@ function ServicesPage() {
             key={editing?.id ?? 'new'}
             service={editing}
             team={team ?? []}
+            existingNames={(query.data ?? []).map(({ name }) => name)}
             business={business}
             onDone={() => {
               setOpen(false)

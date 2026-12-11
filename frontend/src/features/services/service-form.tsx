@@ -17,16 +17,19 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Notice } from '@/components/ui/states'
+import { ExamplePicker } from './example-picker'
 
 export function ServiceForm({
   service,
   team,
+  existingNames,
   business,
   onDone,
 }: {
   service: Service | null
   team: Staff[]
-  business: Pick<Business, 'currency'>
+  existingNames: string[]
+  business: Pick<Business, 'id' | 'currency'>
   onDone: () => void
 }) {
   const save = useSaveService(service?.id)
@@ -61,6 +64,19 @@ export function ServiceForm({
         })(event)
       }
     >
+      {!service && (
+        <ExamplePicker
+          businessId={business.id}
+          existingNames={existingNames}
+          onPick={({ name, description, durationMin }) => {
+            form.setValue('name', name)
+            form.setValue('description', description)
+            form.setValue('durationMin', durationMin)
+            form.clearErrors()
+            form.setFocus('price')
+          }}
+        />
+      )}
       <Field label="Name" error={errors.name?.message}>
         {(control) => <Input {...control} {...form.register('name')} />}
       </Field>
