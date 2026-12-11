@@ -11,6 +11,7 @@ import { addDays, toLocalDate } from '@/domain/time'
 import { requireRole } from '@/features/auth/guards'
 import { BusyHours } from '@/features/dashboard/busy-hours'
 import { formatRate, NoShowChart, noShowRate } from '@/features/dashboard/no-show-chart'
+import { SharePanel } from '@/features/dashboard/share-panel'
 import { WeekChart } from '@/features/dashboard/week-chart'
 import { formatDate, formatHour, formatPrice, formatTime } from '@/lib/format'
 import { useNow } from '@/lib/use-now'
@@ -57,6 +58,8 @@ function DashboardPage() {
   }
 
   const hasHistory = dashboard.data.busiestHours.length > 0
+  const hasBookings =
+    hasHistory || dashboard.data.week.some((day) => day.bookings > 0 || day.lastWeek > 0)
   const isSetUp = services.length > 0 && staff.length > 0
 
   return (
@@ -65,7 +68,11 @@ function DashboardPage() {
       {!isSetUp && <SetupSteps hasServices={services.length > 0} hasStaff={staff.length > 0} />}
       {isSetUp && (
         <div className="grid gap-5 xl:grid-cols-3">
-          <WeekPanel data={dashboard.data} today={today} currency={business.currency} />
+          {hasBookings ? (
+            <WeekPanel data={dashboard.data} today={today} currency={business.currency} />
+          ) : (
+            <SharePanel slug={business.slug} />
+          )}
           <TodayPanel bookings={todaysBookings} timeZone={business.timeZone} now={now} />
           {hasHistory ? (
             <>
@@ -73,9 +80,11 @@ function DashboardPage() {
               <NoShowPanel weeks={dashboard.data.noShows} />
             </>
           ) : (
-            <p className="text-muted-foreground xl:col-span-3">
-              Busiest hours and no-show rate appear after your first full week of bookings.
-            </p>
+            hasBookings && (
+              <p className="text-muted-foreground xl:col-span-3">
+                Busiest hours and no-show rate appear after your first full week of bookings.
+              </p>
+            )
           )}
         </div>
       )}
@@ -102,7 +111,9 @@ function Panel({
       className={cn('min-w-0 rounded-xl border bg-surface p-5 sm:p-6', className)}
     >
       <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
-      {headline && <p className="mt-1 text-3xl font-bold tracking-tight">{headline}</p>}
+      {headline !== undefined && (
+        <p className="mt-1 text-3xl font-bold tracking-tight">{headline}</p>
+      )}
       {note && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}
       <div className="mt-5">{children}</div>
     </section>
@@ -124,7 +135,13 @@ function WeekPanel({
     <Panel
       title="Bookings this week"
       headline={total}
-      note={`${lastWeek} last week. ${formatPrice(data.expectedRevenue, currency)} expected from this week’s bookings.`}
+      note={[
+        `${lastWeek} last week.`,
+        data.expectedRevenue > 0 &&
+          `${formatPrice(data.expectedRevenue, currency)} expected from this week’s bookings.`,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       className="xl:col-span-2"
     >
       <WeekChart week={data.week} today={today} />
@@ -225,7 +242,7 @@ function SetupSteps({ hasServices, hasStaff }: { hasServices: boolean; hasStaff:
   return (
     <section aria-labelledby="setup" className="max-w-2xl rounded-xl border bg-surface p-5 sm:p-6">
       <h2 id="setup" className="text-lg font-semibold">
-        Two steps until customers can book
+        {hasServices || hasStaff ? 'One step' : 'Two steps'} until customers can book
       </h2>
       <ol className="mt-4 divide-y border-t">
         {steps.map((step, index) => (
