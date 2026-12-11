@@ -96,13 +96,13 @@ const pastLabels = { completed: null, confirmed: null, no_show: 'Missed', cancel
 
 function BookingList({ items }: { items: BookingDetail[] }) {
   return (
-    <ul className="mt-3 divide-y rounded-lg border bg-surface">
+    <ul className="mt-3 divide-y overflow-hidden rounded-lg border bg-surface">
       {items.map(({ booking, business }) => (
         <li key={booking.id}>
           <Link
             to="/bookings/$id"
             params={{ id: booking.id }}
-            className="flex items-center gap-4 p-4 transition-colors hover:bg-sunken sm:px-5"
+            className="flex items-center gap-4 p-4 -outline-offset-2 transition-colors hover:bg-sunken sm:px-5"
           >
             <span className="w-14 shrink-0 text-center">
               <span className="block text-sm text-muted-foreground">

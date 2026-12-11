@@ -6,8 +6,8 @@ import {
   ExternalLink,
   LayoutDashboard,
   LogOut,
-  Scissors,
   Settings,
+  Tag,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -42,7 +42,7 @@ function navFor(user: User): NavItem[] {
   return [
     { to: '/app/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/app/calendar', label: 'Calendar', icon: CalendarDays },
-    { to: '/app/services', label: 'Services', icon: Scissors },
+    { to: '/app/services', label: 'Services', icon: Tag },
     { to: '/app/team', label: 'Team', icon: Users },
     { to: '/app/settings', label: 'Settings', icon: Settings },
   ]
@@ -71,10 +71,10 @@ function WorkspaceLayout() {
       href={`/b/${business.slug}`}
       target="_blank"
       rel="noreferrer"
-      className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-sunken hover:text-foreground"
+      className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-sunken hover:text-foreground"
     >
       <ExternalLink className="size-5 shrink-0" aria-hidden />
-      <span>
+      <span className="max-[24rem]:sr-only">
         Booking page
         <span className="sr-only"> (opens in a new tab)</span>
       </span>

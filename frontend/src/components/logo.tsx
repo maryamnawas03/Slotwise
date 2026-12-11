@@ -12,7 +12,7 @@ export function Logo() {
         </g>
         <rect x="7" y="14" width="11" height="4" rx="2" fill="#f2a65a" />
       </svg>
-      SlotWise
+      <span className="max-[22rem]:sr-only">SlotWise</span>
     </Link>
   )
 }

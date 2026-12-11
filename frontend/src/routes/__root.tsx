@@ -28,6 +28,8 @@ function Root() {
       <Toaster
         theme={dark ? 'dark' : 'light'}
         position="bottom-center"
+        // Above the phone navigation bar.
+        mobileOffset={{ bottom: 80 }}
         toastOptions={{
           style: {
             background: 'var(--surface)',

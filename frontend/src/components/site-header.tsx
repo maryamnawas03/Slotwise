@@ -1,4 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
+import { LogOut } from 'lucide-react'
 import { clearSession, useSession } from '@/api/session'
 import { Logo } from './logo'
 import { ThemeToggle } from './theme-toggle'
@@ -22,17 +23,19 @@ export function SiteHeader() {
         )}
         {role === 'customer' && (
           <>
-            <Button variant="ghost" asChild>
+            <Button variant="ghost" className="max-sm:px-2" asChild>
               <Link to="/my-bookings">My bookings</Link>
             </Button>
             <Button
               variant="ghost"
+              size="icon"
+              aria-label="Log out"
               onClick={() => {
                 clearSession()
                 void navigate({ to: '/' })
               }}
             >
-              Log out
+              <LogOut className="size-5" aria-hidden />
             </Button>
           </>
         )}
