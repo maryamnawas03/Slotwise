@@ -142,7 +142,7 @@ function TodayPanel({
   now: number
 }) {
   const next = bookings
-    .filter((booking) => booking.status === 'confirmed' && Date.parse(booking.endsAt) > now)
+    .filter((booking) => booking.status === 'confirmed' && Date.parse(booking.startsAt) > now)
     .toSorted((a, b) => a.startsAt.localeCompare(b.startsAt))
   return (
     <Panel
