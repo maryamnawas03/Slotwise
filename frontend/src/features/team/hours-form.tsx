@@ -86,7 +86,7 @@ function DayRow({
   }
 
   return (
-    <li className="grid gap-x-6 gap-y-2 py-3 sm:grid-cols-[9.5rem_1fr]">
+    <li className="grid gap-x-6 gap-y-2 py-3 max-sm:grid-cols-[minmax(0,1fr)] sm:grid-cols-[12rem_1fr]">
       <div className="flex h-11 items-center gap-3">
         <Switch
           aria-label={`Works on ${name}`}
@@ -96,9 +96,21 @@ function DayRow({
           }}
         />
         <span className={cn('font-medium', !isOpen && 'text-muted-foreground')}>{name}</span>
+        {isOpen && fields.length < 3 && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="ml-auto"
+            aria-label={`Add another shift on ${name}`}
+            title="Add another shift"
+            onClick={addShift}
+          >
+            <Plus aria-hidden />
+          </Button>
+        )}
       </div>
       {isOpen ? (
-        <div className="grid gap-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
           {fields.map((field, shift) => {
             const error = errors.days?.[index]?.windows?.[shift]?.end?.message
             const errorId = `hours-${index}-${shift}-error`
@@ -107,7 +119,12 @@ function DayRow({
               step: 900,
               'aria-invalid': error ? true : undefined,
               'aria-describedby': error ? errorId : undefined,
-              className: cn(fieldClasses, 'w-auto min-w-0 flex-1 sm:flex-none'),
+              className: cn(
+                fieldClasses,
+                'w-auto min-w-0 flex-1 sm:flex-none',
+                // Phones open the picker on tap, so the icon would only take up room.
+                'max-sm:[&::-webkit-calendar-picker-indicator]:hidden',
+              ),
             } as const
             return (
               <div key={field.id}>
@@ -123,19 +140,6 @@ function DayRow({
                     {...form.register(`days.${index}.windows.${shift}.end`)}
                     aria-label={`${name}, shift ${shift + 1} ends`}
                   />
-                  {shift === fields.length - 1 && fields.length < 3 ? (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Add another shift on ${name}`}
-                      title="Add another shift"
-                      onClick={addShift}
-                    >
-                      <Plus aria-hidden />
-                    </Button>
-                  ) : (
-                    <span className="w-11 shrink-0" />
-                  )}
                   {fields.length > 1 && (
                     <Button
                       variant="ghost"
