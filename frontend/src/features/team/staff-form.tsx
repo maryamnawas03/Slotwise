@@ -5,6 +5,7 @@ import { errorMessage } from '@/api/client'
 import { staffInputSchema, type Service, type Staff, type StaffInput } from '@/api/contract'
 import { useSaveStaff } from '@/api/queries'
 import { Button } from '@/components/ui/button'
+import { CheckList } from '@/components/ui/check-list'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Notice } from '@/components/ui/states'
@@ -54,30 +55,12 @@ export function StaffForm({
       >
         {(control) => <Input {...control} {...form.register('title')} autoComplete="off" />}
       </Field>
-      <fieldset aria-describedby={errors.serviceIds ? 'services-error' : undefined}>
-        <legend className="text-sm font-medium">Services they do</legend>
-        <div className="mt-2 divide-y rounded-md border">
-          {services.map((service) => (
-            <label
-              key={service.id}
-              className="flex min-h-11 cursor-pointer items-center gap-3 px-3 text-sm transition-colors hover:bg-sunken"
-            >
-              <input
-                type="checkbox"
-                value={service.id}
-                {...form.register('serviceIds')}
-                className="size-4 accent-primary"
-              />
-              {service.name}
-            </label>
-          ))}
-        </div>
-        {errors.serviceIds && (
-          <p id="services-error" role="alert" className="mt-1.5 text-sm text-danger">
-            {errors.serviceIds.message}
-          </p>
-        )}
-      </fieldset>
+      <CheckList
+        label="Services they do"
+        error={errors.serviceIds?.message}
+        options={services}
+        field={form.register('serviceIds')}
+      />
       {save.isError && <Notice tone="danger">{errorMessage(save.error)}</Notice>}
       <Button type="submit" size="lg" pending={save.isPending}>
         {member ? 'Save changes' : 'Add person'}

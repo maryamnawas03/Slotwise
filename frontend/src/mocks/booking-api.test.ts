@@ -117,9 +117,24 @@ describe('changing a booking', () => {
   })
 })
 
+describe('services', () => {
+  it('reach the booking page once someone does them', async () => {
+    await logIn('owner')
+    const input = { name: 'Manicure', description: '', durationMin: 45, price: 2500 }
+    const offered = async () =>
+      (await api.publicPage.business(DEMO_SLUG)).services.map(({ name }) => name)
+    const { id } = await api.services.create({ ...input, staffIds: [] })
+    expect(await offered()).not.toContain('Manicure')
+    await api.services.update(id, { ...input, staffIds: ['stf_amaya'] })
+    expect(await offered()).toContain('Manicure')
+    const doing = (await api.staff.list()).filter(({ serviceIds }) => serviceIds.includes(id))
+    expect(doing.map((member) => member.id)).toEqual(['stf_amaya'])
+  })
+})
+
 describe('roles and tenants', () => {
   it('blocks staff and customers from owner actions', async () => {
-    const service = { name: 'X', description: '', durationMin: 30, price: 0 }
+    const service = { name: 'X', description: '', durationMin: 30, price: 0, staffIds: [] }
     await expect(api.services.create(service)).rejects.toMatchObject({ code: 'unauthenticated' })
     await logIn('customer')
     await expect(api.services.create(service)).rejects.toMatchObject({ code: 'forbidden' })

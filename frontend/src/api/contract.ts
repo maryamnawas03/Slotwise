@@ -105,6 +105,8 @@ export const serviceInputSchema = z.object({
     .number({ error: 'Enter a price, or 0 if it is free' })
     .min(0, 'Use 0 or more')
     .max(10_000_000, 'Use a smaller price'),
+  /** Who does it. A service nobody does stays hidden from customers. */
+  staffIds: z.array(id),
 })
 export type ServiceInput = z.infer<typeof serviceInputSchema>
 

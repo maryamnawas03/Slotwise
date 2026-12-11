@@ -3,9 +3,16 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { errorMessage } from '@/api/client'
-import { serviceInputSchema, type Service, type ServiceInput } from '@/api/contract'
+import {
+  serviceInputSchema,
+  type Business,
+  type Service,
+  type ServiceInput,
+  type Staff,
+} from '@/api/contract'
 import { useRemoveService, useSaveService } from '@/api/queries'
 import { Button } from '@/components/ui/button'
+import { CheckList } from '@/components/ui/check-list'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -13,11 +20,13 @@ import { Notice } from '@/components/ui/states'
 
 export function ServiceForm({
   service,
-  currency,
+  team,
+  business,
   onDone,
 }: {
   service: Service | null
-  currency: string
+  team: Staff[]
+  business: Pick<Business, 'currency'>
   onDone: () => void
 }) {
   const save = useSaveService(service?.id)
@@ -25,7 +34,15 @@ export function ServiceForm({
   const [confirming, setConfirming] = useState(false)
   const form = useForm<ServiceInput>({
     resolver: zodResolver(serviceInputSchema),
-    defaultValues: service ?? { name: '', description: '', durationMin: 30, price: 0 },
+    // A new service starts without a price, so nobody publishes a free one by accident.
+    defaultValues: service
+      ? {
+          ...service,
+          staffIds: team
+            .filter(({ serviceIds }) => serviceIds.includes(service.id))
+            .map((member) => member.id),
+        }
+      : { name: '', description: '', durationMin: 30, staffIds: team.map(({ id }) => id) },
   })
   const { errors } = form.formState
 
@@ -67,7 +84,7 @@ export function ServiceForm({
             />
           )}
         </Field>
-        <Field label={`Price in ${currency}`} error={errors.price?.message}>
+        <Field label={`Price in ${business.currency}`} error={errors.price?.message}>
           {(control) => (
             <Input
               {...control}
@@ -80,6 +97,14 @@ export function ServiceForm({
           )}
         </Field>
       </div>
+      {team.length > 0 && (
+        <CheckList
+          label="Who does it"
+          hint="Customers only see services that someone does."
+          options={team}
+          field={form.register('staffIds')}
+        />
+      )}
       {save.isError && <Notice tone="danger">{errorMessage(save.error)}</Notice>}
       <Button type="submit" size="lg" pending={save.isPending}>
         {service ? 'Save changes' : 'Add service'}

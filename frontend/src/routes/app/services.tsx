@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import { ChevronRight, Plus, Scissors } from 'lucide-react'
+import { ChevronRight, Plus, Tag } from 'lucide-react'
 import { useState } from 'react'
 import type { Service } from '@/api/contract'
 import { queries } from '@/api/queries'
@@ -24,6 +24,7 @@ export const Route = createFileRoute('/app/services')({
 function ServicesPage() {
   const query = useQuery(queries.services())
   const business = useQuery(queries.business()).data
+  const team = useQuery(queries.staff()).data
   // `null` means adding a new one. The sheet keeps its content while it closes.
   const [editing, setEditing] = useState<Service | null>(null)
   const [open, setOpen] = useState(false)
@@ -48,11 +49,11 @@ function ServicesPage() {
       <PageHeader
         title="Services"
         description="What customers can book, how long it takes and what it costs."
-        action={query.data && query.data.length > 0 && addButton}
+        action={query.data && query.data.length > 0 && team && addButton}
       />
       {query.isError ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
-      ) : !query.data || !business ? (
+      ) : !query.data || !business || !team ? (
         <div className="grid gap-2" role="status">
           <span className="sr-only">Loading services</span>
           {Array.from({ length: 4 }, (_, index) => (
@@ -61,7 +62,7 @@ function ServicesPage() {
         </div>
       ) : query.data.length === 0 ? (
         <EmptyState
-          icon={Scissors}
+          icon={Tag}
           title="Add your first service"
           description="Start with the one people ask for most. You can change it any time."
           action={addButton}
@@ -86,6 +87,12 @@ function ServicesPage() {
                   <span className="block truncate text-sm text-muted-foreground">
                     {service.description}
                   </span>
+                  {team.length > 0 &&
+                    !team.some((member) => member.serviceIds.includes(service.id)) && (
+                      <span className="mt-1 block text-sm text-danger">
+                        Hidden from customers until someone on your team does it
+                      </span>
+                    )}
                 </span>
                 <span className="shrink-0 text-right">
                   <span className="block font-medium tabular-nums">
@@ -101,16 +108,23 @@ function ServicesPage() {
           ))}
         </ul>
       )}
-      <Sheet open={open} onOpenChange={setOpen} title={editing ? 'Edit service' : 'Add a service'}>
-        <ServiceForm
-          key={editing?.id ?? 'new'}
-          service={editing}
-          currency={business?.currency ?? ''}
-          onDone={() => {
-            setOpen(false)
-          }}
-        />
-      </Sheet>
+      {business && (
+        <Sheet
+          open={open}
+          onOpenChange={setOpen}
+          title={editing ? 'Edit service' : 'Add a service'}
+        >
+          <ServiceForm
+            key={editing?.id ?? 'new'}
+            service={editing}
+            team={team ?? []}
+            business={business}
+            onDone={() => {
+              setOpen(false)
+            }}
+          />
+        </Sheet>
+      )}
     </div>
   )
 }

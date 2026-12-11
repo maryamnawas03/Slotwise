@@ -34,6 +34,19 @@ function findManagedMember(context: Context) {
   return { member, business }
 }
 
+function assignService(
+  context: Context,
+  serviceId: string,
+  businessId: string,
+  staffIds: string[],
+) {
+  for (const member of context.db.staff) {
+    if (member.businessId !== businessId) continue
+    const others = member.serviceIds.filter((id) => id !== serviceId)
+    member.serviceIds = staffIds.includes(member.id) ? [...others, serviceId] : others
+  }
+}
+
 const isUpcoming = (now: number) => (booking: { status: string; endsAt: string }) =>
   booking.status === 'confirmed' && Date.parse(booking.endsAt) > now
 
@@ -71,10 +84,12 @@ export const businessHandlers = [
   route(
     'post',
     '/business/services',
-    (context, input) => {
+    (context, { staffIds, ...input }) => {
       const { business } = requireMember(context, 'owner')
       const service = { id: crypto.randomUUID(), businessId: business.id, ...input }
       context.db.services.push(service)
+      assignService(context, service.id, business.id, staffIds)
+      context.changed(business.slug)
       return toService(service)
     },
     { body: serviceInputSchema, status: 201 },
@@ -83,13 +98,14 @@ export const businessHandlers = [
   route(
     'put',
     '/business/services/:id',
-    (context, input) => {
+    (context, { staffIds, ...input }) => {
       const { business } = requireMember(context, 'owner')
       const service = context.db.services.find(
         ({ id, businessId }) => id === context.param('id') && businessId === business.id,
       )
       if (!service) throw notFound('service')
       Object.assign(service, input)
+      assignService(context, service.id, business.id, staffIds)
       context.changed(business.slug)
       return toService(service)
     },

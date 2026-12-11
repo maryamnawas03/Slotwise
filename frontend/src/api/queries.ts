@@ -13,13 +13,13 @@ import type {
 import { api } from './endpoints'
 import { getSession } from './session'
 
-/** Keys that start with `live` are refetched whenever a booking changes anywhere. */
+/** Keys that start with `live` are refetched whenever the business or its bookings change anywhere. */
 const viewer = () => getSession()?.user.id ?? 'guest'
 
 export const queries = {
   publicBusiness: (slug: string) =>
     queryOptions({
-      queryKey: ['public-business', slug],
+      queryKey: ['live', 'public-business', slug],
       queryFn: () => api.publicPage.business(slug),
     }),
   availability: (slug: string, query: AvailabilityQuery) =>
