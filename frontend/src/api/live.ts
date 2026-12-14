@@ -14,11 +14,20 @@ export function publishChange(slug: string) {
   channel.close()
 }
 
+const apiBase = import.meta.env.VITE_API_BASE_URL as string | undefined
+
 /**
- * Listens for changes to a business. BroadcastChannel reaches every tab of this browser.
- * With the real API, swap the body for an EventSource on `/public/businesses/{slug}/events`.
+ * Listens for changes to a business. With the real API this is the server's event stream;
+ * with the mock API, a BroadcastChannel reaches every tab of this browser.
  */
 function subscribeToBusiness(slug: string, onChange: () => void): () => void {
+  if (apiBase) {
+    const source = new EventSource(`${apiBase}/api/v1/public/businesses/${slug}/events`)
+    source.addEventListener('changed', onChange)
+    return () => {
+      source.close()
+    }
+  }
   const channel = new BroadcastChannel(CHANNEL)
   channel.onmessage = (event: MessageEvent<LiveMessage>) => {
     if (event.data.slug === slug) onChange()
