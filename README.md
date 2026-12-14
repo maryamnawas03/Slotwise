@@ -2,7 +2,7 @@
 
 A multi-tenant booking platform for small service businesses (tutors, salons, clinics, consultants). Built in 8 weeks with Java 25, Spring Boot 4, React 19 and PostgreSQL, hosted entirely on free tiers.
 
-> **Status:** the frontend runs on its own with a mock API ([frontend/README.md](frontend/README.md)), or against the Spring Boot backend, which now implements the whole API contract ([backend/README.md](backend/README.md)). Emails, Google sign-in and deployment come next.
+> **Status:** the frontend runs on its own with a mock API ([frontend/README.md](frontend/README.md)), or against the Spring Boot backend, which now implements the whole API contract ([backend/README.md](backend/README.md)). It deploys on free tiers (Neon, Render and Vercel) as described in [docs/deploy.md](docs/deploy.md). Emails and Google sign-in come next.
 
 ## Product idea
 A business signs up, adds staff, services and working hours, and gets a public booking page. Customers pick a slot, or type a request like "Haircut with Nimal next Tuesday after 5", and an AI assistant turns it into a booking. Slots update live for everyone viewing the page.

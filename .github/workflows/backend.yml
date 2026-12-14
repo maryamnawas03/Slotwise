@@ -22,3 +22,10 @@ jobs:
           cache: maven
       # The runner has Docker, so the Testcontainers tests run here instead of being skipped.
       - run: ./mvnw -B verify
+
+  # Render builds this image remotely; building it here catches a broken Dockerfile first.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build --tag slotwise-backend backend
