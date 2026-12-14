@@ -2,7 +2,7 @@
 
 A multi-tenant booking platform for small service businesses (tutors, salons, clinics, consultants). Built in 8 weeks with Java 25, Spring Boot 4, React 19 and PostgreSQL, hosted entirely on free tiers.
 
-> **Status:** the frontend prototype is ready and runs on its own with a mock API. See [frontend/README.md](frontend/README.md) to try it. The backend comes next.
+> **Status:** the frontend prototype is ready and runs on its own with a mock API. See [frontend/README.md](frontend/README.md) to try it. The backend has started: see [backend/README.md](backend/README.md).
 
 ## Product idea
 A business signs up, adds staff, services and working hours, and gets a public booking page. Customers pick a slot, or type a request like "Haircut with Nimal next Tuesday after 5", and an AI assistant turns it into a booking. Slots update live for everyone viewing the page.
@@ -31,7 +31,7 @@ A business signs up, adds staff, services and working hours, and gets a public b
 
 ## Tech stack (all free or free tier)
 
-**Backend:** Java 25 (LTS), Spring Boot 4.1, Spring Modulith (modules: booking, business, notification), Spring Security with OAuth2 and JWT, Spring Data JPA and Flyway, Spring AI 2.0 with Gemini free tier, springdoc-openapi.
+**Backend:** Java 25 (LTS), Spring Boot 4.2, Spring Modulith (modules: booking, business, notification), Spring Security with OAuth2 and JWT, Spring Data JPA and Flyway, Spring AI 2.0 with Gemini free tier, springdoc-openapi.
 
 **Frontend:** React 19 + TypeScript + Vite, TanStack Query and Router, Tailwind CSS and shadcn/ui, React Hook Form + Zod, Orval (typed API client generated from OpenAPI).
 
