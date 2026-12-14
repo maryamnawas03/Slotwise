@@ -21,13 +21,19 @@ class TimeOffCalendar {
     private final Members members;
     private final StaffRepository staff;
     private final TimeOffRepository timeOff;
+    private final UpcomingBookings upcoming;
     private final ApplicationEventPublisher events;
 
     TimeOffCalendar(
-            Members members, StaffRepository staff, TimeOffRepository timeOff, ApplicationEventPublisher events) {
+            Members members,
+            StaffRepository staff,
+            TimeOffRepository timeOff,
+            UpcomingBookings upcoming,
+            ApplicationEventPublisher events) {
         this.members = members;
         this.staff = staff;
         this.timeOff = timeOff;
+        this.upcoming = upcoming;
         this.events = events;
     }
 
@@ -54,6 +60,11 @@ class TimeOffCalendar {
         }
         Instant startsAt = from.atStartOfDay(business.zone()).toInstant();
         Instant endsAt = to.plusDays(1).atStartOfDay(business.zone()).toInstant();
+        long conflicts = upcoming.countUpcomingBetween(member.getId(), startsAt, endsAt);
+        if (conflicts > 0) {
+            throw StaffDirectory.hasBookings(member.getName() + " has " + StaffDirectory.bookings(conflicts)
+                    + " in this period. Move or cancel those first.");
+        }
         String reason = input.reason() == null ? "" : input.reason().trim();
         TimeOff entry = timeOff.save(new TimeOff(business.getId(), member.getId(), startsAt, endsAt, reason));
         events.publishEvent(new AvailabilityChanged(business.getSlug()));
