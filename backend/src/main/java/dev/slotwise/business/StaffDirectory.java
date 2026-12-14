@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,13 +28,19 @@ class StaffDirectory {
     private final Members members;
     private final StaffRepository staff;
     private final ServiceRepository services;
+    private final UpcomingBookings upcoming;
     private final ApplicationEventPublisher events;
 
     StaffDirectory(
-            Members members, StaffRepository staff, ServiceRepository services, ApplicationEventPublisher events) {
+            Members members,
+            StaffRepository staff,
+            ServiceRepository services,
+            UpcomingBookings upcoming,
+            ApplicationEventPublisher events) {
         this.members = members;
         this.staff = staff;
         this.services = services;
+        this.upcoming = upcoming;
         this.events = events;
     }
 
@@ -73,7 +80,13 @@ class StaffDirectory {
     @Transactional
     void delete(UUID id) {
         Business business = members.require(Role.OWNER).business();
-        staff.delete(find(id, business));
+        Staff member = find(id, business);
+        long count = upcoming.countUpcoming(member.getId());
+        if (count > 0) {
+            throw hasBookings(member.getName() + " still has " + bookings(count)
+                    + " coming up. Move or cancel those first.");
+        }
+        staff.delete(member);
         changed(business);
     }
 
@@ -87,6 +100,14 @@ class StaffDirectory {
         member.setHours(validWeek(week));
         changed(caller.business());
         return StaffView.of(member);
+    }
+
+    static ProblemException hasBookings(String detail) {
+        return new ProblemException("has-bookings", HttpStatus.CONFLICT, "Has bookings", detail);
+    }
+
+    static String bookings(long count) {
+        return count == 1 ? "1 booking" : count + " bookings";
     }
 
     private Staff find(UUID id, Business business) {

@@ -31,4 +31,6 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
             where b.staffId = :staffId and b.status = dev.slotwise.booking.BookingStatus.CONFIRMED
               and b.startsAt < :to and b.endsAt > :from""")
     long countConfirmed(UUID staffId, Instant from, Instant to);
+
+    long countByStaffIdAndStatusAndEndsAtAfter(UUID staffId, BookingStatus status, Instant after);
 }

@@ -258,6 +258,25 @@ class BookingApiTest {
     }
 
     @Test
+    void staffWithUpcomingBookingsStayUntilThoseAreMoved() {
+        String id = Json.read(book(nimal, "10:00"), "$.booking.id");
+
+        var removal = send(owner, "DELETE", "/api/v1/business/staff/" + nimal, null);
+        var holiday = send(owner, "POST", "/api/v1/business/staff/" + nimal + "/time-off", """
+                {"from":"%s","to":"%s","reason":""}""".formatted(monday, monday));
+
+        assertThat(removal).hasStatus(HttpStatus.CONFLICT);
+        assertThat(removal).bodyJson().extractingPath("$.type").isEqualTo("has-bookings");
+        assertThat(removal).bodyJson().extractingPath("$.detail")
+                .isEqualTo("Nimal still has 1 booking coming up. Move or cancel those first.");
+        assertThat(holiday).bodyJson().extractingPath("$.detail")
+                .isEqualTo("Nimal has 1 booking in this period. Move or cancel those first.");
+
+        send(owner, "POST", "/api/v1/bookings/" + id + "/cancel", null);
+        assertThat(send(owner, "DELETE", "/api/v1/business/staff/" + nimal, null)).hasStatus(HttpStatus.NO_CONTENT);
+    }
+
+    @Test
     void validatesCustomerDetails() {
         var result = send(null, "POST", "/api/v1/public/businesses/" + slug + "/bookings", """
                 {"serviceId":"%s","staffId":null,"startsAt":"%s",
