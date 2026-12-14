@@ -24,12 +24,19 @@ To use it from the frontend, start the frontend with `VITE_API_BASE_URL=http://l
 
 | Variable | Default | Notes |
 | --- | --- | --- |
+| `DATABASE_URL` | unset | A `postgresql://user:pass@host/db` string, as Neon shows it. Wins over the three `DB_` variables |
 | `DB_URL` | `jdbc:postgresql://localhost:5432/slotwise` | For Neon: `jdbc:postgresql://<host>/<db>?sslmode=require` |
 | `DB_USERNAME` | your macOS user | |
 | `DB_PASSWORD` | empty | |
+| `DB_POOL_SIZE` | `5` | Most connections at once. Idle ones close after a minute so Neon can sleep |
+| `PORT` | `8080` | Set by Render |
 | `JWT_SECRET` | a local development value | **Set it anywhere but your laptop**: 32+ random characters |
-| `CORS_ORIGINS` | `http://localhost:5173` | Frontend origins, comma separated |
+| `CORS_ORIGINS` | `http://localhost:5173` | Frontend origins, comma separated. Patterns like `https://slotwise-*.vercel.app` work |
 | `DEMO_DATA` | `false` | `true` adds the demo salon once |
+
+## Deploy
+
+Render builds [Dockerfile](Dockerfile) remotely; see [docs/deploy.md](../docs/deploy.md) for the free Neon, Render and Vercel setup.
 
 ## Tests
 
