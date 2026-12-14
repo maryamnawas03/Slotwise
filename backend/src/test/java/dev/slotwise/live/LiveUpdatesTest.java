@@ -67,6 +67,18 @@ class LiveUpdatesTest {
     }
 
     @Test
+    void closesOpenStreamsWhenStopping() {
+        LiveUpdates standalone = new LiveUpdates();
+        standalone.start();
+        standalone.subscribe("salon");
+
+        standalone.stop();
+
+        assertThat(standalone.listeners("salon")).isZero();
+        assertThat(standalone.isRunning()).isFalse();
+    }
+
+    @Test
     void refusesAnUnknownBusiness() throws Exception {
         HttpResponse<String> response = HttpClient.newHttpClient().send(
                 HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/public/businesses/nope/events")).build(),

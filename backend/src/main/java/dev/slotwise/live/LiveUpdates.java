@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.context.SmartLifecycle;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
@@ -18,12 +19,13 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
  * Only a "changed" signal is sent, never booking details, because the stream is public.
  */
 @Component
-public class LiveUpdates {
+public class LiveUpdates implements SmartLifecycle {
 
     /** Browsers reconnect on their own, so a stream can safely end after a while. */
     static final Duration STREAM_LIFETIME = Duration.ofMinutes(30);
 
     private final Map<String, Set<SseEmitter>> streams = new ConcurrentHashMap<>();
+    private volatile boolean running;
 
     SseEmitter subscribe(String slug) {
         SseEmitter emitter = new SseEmitter(STREAM_LIFETIME.toMillis());
@@ -49,6 +51,27 @@ public class LiveUpdates {
     void heartbeat() {
         streams.forEach((slug, listeners) ->
                 listeners.forEach(emitter -> send(slug, emitter, SseEmitter.event().comment("ping"))));
+    }
+
+    @Override
+    public void start() {
+        running = true;
+    }
+
+    /**
+     * Ends every open stream before the web server's graceful shutdown starts waiting for
+     * requests to finish, so a restart is not held up by idle booking pages.
+     */
+    @Override
+    public void stop() {
+        running = false;
+        streams.values().forEach(listeners -> listeners.forEach(SseEmitter::complete));
+        streams.clear();
+    }
+
+    @Override
+    public boolean isRunning() {
+        return running;
     }
 
     int listeners(String slug) {
